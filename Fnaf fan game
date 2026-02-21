@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FNAF JS Mini</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: #00ff88;
+    font-family: monospace;
+    text-align: center;
+}
+
+#game {
+    height: 50vh;
+    background: #111;
+    position: relative;
+    border-bottom: 3px solid #00ff88;
+}
+
+#animatronic {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    font-size: 50px;
+}
+
+#door {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 30%;
+    height: 100%;
+    background: gray;
+    display: none;
+}
+
+#flashlightOverlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.15);
+    display: none;
+}
+
+button {
+    width: 80%;
+    padding: 15px;
+    font-size: 18px;
+    margin: 8px;
+    border: none;
+    background: #00ff88;
+    color: black;
+    font-weight: bold;
+    border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🕒 FNAF JavaScript Mini</h2>
+
+<div id="game">
+    <div id="door"></div>
+    <div id="flashlightOverlay"></div>
+    <div id="animatronic">🤖</div>
+</div>
+
+<p>🔋 Power: <span id="power">100</span>%</p>
+<p>⏰ Time: <span id="time">0</span>s</p>
+
+<button onclick="Game.toggleDoor()">🚪 Toggle Door</button>
+<button onclick="Game.toggleFlashlight()">🔦 Flashlight</button>
+
+<script>
+const Game = {
+
+    power: 100,
+    time: 0,
+    doorClosed: false,
+    flashlightOn: false,
+    animatronicStage: 0,
+    gameOver: false,
+
+    elements: {
+        power: document.getElementById("power"),
+        time: document.getElementById("time"),
+        door: document.getElementById("door"),
+        animatronic: document.getElementById("animatronic"),
+        flashlight: document.getElementById("flashlightOverlay")
+    },
+
+    toggleDoor() {
+        if (this.gameOver) return;
+
+        this.doorClosed = !this.doorClosed;
+        this.elements.door.style.display = this.doorClosed ? "block" : "none";
+    },
+
+    toggleFlashlight() {
+        if (this.gameOver) return;
+
+        this.flashlightOn = !this.flashlightOn;
+        this.elements.flashlight.style.display = this.flashlightOn ? "block" : "none";
+    },
+
+    drainPower() {
+        let drain = 1;
+        if (this.doorClosed) drain += 2;
+        if (this.flashlightOn) drain += 2;
+
+        this.power -= drain;
+        if (this.power < 0) this.power = 0;
+    },
+
+    updateAnimatronic() {
+        if (Math.random() < 0.35) {
+            this.animatronicStage++;
+        }
+
+        if (this.animatronicStage >= 6) {
+            if (!this.doorClosed) {
+                this.endGame("👹 JUMPSCARED!");
+            } else {
+                this.animatronicStage = 0;
+            }
+        }
+    },
+
+    updateUI() {
+        this.elements.power.textContent = this.power;
+        this.elements.time.textContent = this.time;
+    },
+
+    endGame(message) {
+        this.gameOver = true;
+        alert(message);
+    },
+
+    gameLoop() {
+        if (this.gameOver) return;
+
+        this.time++;
+        this.drainPower();
+        this.updateAnimatronic();
+        this.updateUI();
+
+        if (this.power <= 0) {
+            this.endGame("⚡ POWER OUT!");
+        }
+
+        if (this.time >= 60) {
+            this.endGame("🌅 6 AM! YOU WIN!");
+        }
+    },
+
+    start() {
+        setInterval(() => this.gameLoop(), 1000);
+    }
+};
+
+Game.start();
+</script>
+
+</body>
+</html>
